@@ -11,7 +11,7 @@ The four frameworks (draft Sections 5.3 to 5.6) each combine a post-quantum KEM
 (`KEM_PQ`) with a traditional component, either another KEM (`KEM_T`) or a
 nominal group (`NG`, draft Section 4), via a key-derivation function (`KDF`).
 This directory contains scheme definitions for all four, together with
-72 proofs of correctness, IND-CCA (including explicit-rejection CK), LEAK-BIND-K-{CT,PK} (including explicit-rejection UG and UK), and
+87 proofs of correctness, IND-CCA (including explicit-rejection CK), LEAK-BIND-K-{CT,PK} (including all 24 explicit-rejection variants), and
 HON-BIND-K-{CT,PK}.
 
 > This README describes what the artifact contains and how to run it.
@@ -130,7 +130,7 @@ EasyCrypt expert, are in
 
 - Concrete instantiations (ML-KEM, X25519, P-256, and so on). All proofs are
   generic over the component KEM and nominal group.
-- Explicitly rejecting IND-CCA for UG, UK, and CG, and explicit-rejection CG/CK binding (explicit-rejection CK IND-CCA and UG/UK LEAK-BIND are proved in `proofs/{CK,UG,UK}/Explicit*.proof`).
+- Explicitly rejecting IND-CCA for UG, UK, and CG (explicit-rejection CK IND-CCA and all 24 explicit-rejection LEAK-BIND variants are proved in `proofs/*/Explicit*.proof`).
 - Quantum-attacker reasoning; ROM results do not lift to the QROM.
 
 See [Section 5 of the report](REPORT-CFRG-20260722.md#5-scope-and-caveats) for the
@@ -152,17 +152,23 @@ functions), this directory provides native-option (`SharedSecret?`) IND-CCA proo
   hidden-seed bridge `proofs/CK/ExplicitCK_seedbased_from_expanded_INDCCA.proof`
   (via `PRGSec` and `OptionExplicitKEMKeyGenEquiv`, covering both branches).
 
-## Explicit-rejection and fallible nominal-group LEAK-BIND proofs (UG and UK)
+## Explicit-rejection and fallible nominal-group LEAK-BIND proofs
 
-Extends `UG` and `UK` `LEAK-BIND` proofs to explicitly rejecting components and
-fallible nominal-group operations (`Exp` invalid encodings and `ElementToSharedSecret`
-non-contributory rejection) in the standard model:
+Covers all 24 `(framework, format, property)` `LEAK-BIND` variants under explicit
+rejection and fallible nominal-group operations (`Exp` invalid encodings for P-256 /
+P-384 and `ElementToSharedSecret` non-contributory rejection for X25519) in the
+standard model:
 
 - **Primitives & schemes:** `primitives/ExplicitKEM.primitive` (tagged `[Bool, T]`
   representation; equivalent to `SharedSecret?` for stateless standard-model `H`
-  and total encoders), `primitives/ExplicitNominalGroup.primitive`, and
-  `schemes/{UG,UK}/Explicit{UG,UK}_{expanded,seedbased}.scheme`.
-- **Games:** `games/KEM/Binding/ExplicitLEAK_BIND_{K_PK,K_CT_DIFFKEY,K_CT_SAMEKEY}.game`
-  (decapsulation-only mode).
-- **Proofs (12):** all `Explicit{UG,UK}_{expanded,seedbased}_LEAK_BIND_{K_PK,K_CT_DIFFKEY,K_CT_SAMEKEY}.proof`
-  from `KDFCollisionResistance(H)` alone.
+  and total encoders), `primitives/ExplicitNominalGroup.primitive`, and all eight
+  `schemes/{UG,UK,CG,CK}/Explicit{UG,UK,CG,CK}_{expanded,seedbased}.scheme` variants.
+- **Games:** `games/KEM/Binding/ExplicitLEAK_BIND_{K_PK,K_CT_DIFFKEY,K_CT_SAMEKEY}.game`,
+  `games/KEM/Binding/ExplicitMALSEED_BIND_K_CT_SAMEKEY.game`,
+  `games/Group/ExplicitNGKeyCollision.game`, `games/KEM/ExplicitKEMKeyCollision.game`,
+  `games/KEM/ExplicitKEMKeyGenEquiv.game`, and
+  `games/Seeded/Explicit{CG,CK}SeededTKeyCollision.game`.
+- **Proofs (27):** all 24 explicit-rejection `LEAK-BIND` proofs in the standard model
+  (extending PR #56's `TKeyCollisionEvent` lemmas and PR #58's `MALSEED-BIND-K-CT-SAMEKEY`
+  reduction), both `Explicit{CG,CK}_seedbased_TKeyCollisionEvent.proof` lemmas, and
+  `proofs/Generic/ExplicitMALSEED_implies_LEAK_BIND_K_CT_SAMEKEY.proof`.
