@@ -11,7 +11,7 @@ The four frameworks (draft Sections 5.3 to 5.6) each combine a post-quantum KEM
 (`KEM_PQ`) with a traditional component, either another KEM (`KEM_T`) or a
 nominal group (`NG`, draft Section 4), via a key-derivation function (`KDF`).
 This directory contains scheme definitions for all four, together with
-87 proofs of correctness, IND-CCA (including explicit-rejection CK), LEAK-BIND-K-{CT,PK} (including all 24 explicit-rejection variants), and
+127 proofs of correctness, IND-CCA (including explicit-rejection CK), LEAK-BIND-K-{CT,PK} (including all 24 explicit-rejection variants), full CDM24 MAL-BIND (modes g = 0, 1, 2), and
 HON-BIND-K-{CT,PK}.
 
 > This README describes what the artifact contains and how to run it.
@@ -172,3 +172,34 @@ standard model:
   (extending PR #56's `TKeyCollisionEvent` lemmas and PR #58's `MALSEED-BIND-K-CT-SAMEKEY`
   reduction), both `Explicit{CG,CK}_seedbased_TKeyCollisionEvent.proof` lemmas, and
   `proofs/Generic/ExplicitMALSEED_implies_LEAK_BIND_K_CT_SAMEKEY.proof`.
+
+## Full CDM24 MAL-BIND proofs (modes g = 0, 1, 2)
+
+Covers all three modes of CDM24 Figure 6 (`g = 0` Encaps/Encaps via Appendix A
+`EncapsDerand`, `g = 1` Decaps/Decaps, and `g = 2` Encaps/Decaps) under explicit
+rejection and fallible nominal groups:
+
+- **Games (10):**
+  - Mode `g = 0`: `ExplicitMAL_BIND_K_{CT,PK}_ENCAPS.game`.
+  - Mode `g = 1`: `ExplicitMAL_BIND_K_CT_DECAPS.game`,
+    `ExplicitMAL_BIND_K_CT_DIFFKEY_Seeded.game`, `ExplicitMAL_BIND_K_PK_Seeded.game`
+    (plus `ExplicitMALSEED_BIND_K_CT_SAMEKEY.game` from Branch 2b).
+  - Mode `g = 2`: `ExplicitMAL_BIND_K_CT_MIXED.game`,
+    `ExplicitMALSEED_BIND_K_{CT,PK}_MIXED.game`.
+  - Seeded key-derivation collision resistance (for `CG`/`CK` `g = 1` distinct-seed):
+    `games/Group/SeededNGKeyCR.game` and `games/KEM/ExplicitSeededKEMKeyCR.game`
+    (justified when `G` is modeled as a random oracle: `q_G(q_G-1)/2 * gamma_T`
+    classically, and `O(q_G^3 * p_max)` in the QROM for uniform / bounded-multiplicity
+    derived keys, independent of DLP/SDH hardness).
+- **Proofs (34):**
+  - `UG` and `UK` (16 proofs): full `MAL-BIND-K-CT` (`g = 0, 1, 2`, expanded and
+    seeded) and full seeded `MAL-BIND-K-PK` (`g = 0, 1, 2`, canonical derived `ek`)
+    in the standard model from `KDFCollisionResistance(H)` alone.
+  - `CG` and `CK` (14 proofs): full seeded `MAL-BIND-K-CT` and `MAL-BIND-K-PK`
+    (`g = 0, 1, 2`) from `KDFCollisionResistance(H)`, `Seeded{NG,KEM}KeyCR` (`g = 1`
+    distinct seeds, requiring no two-key `MAL-BIND` assumption on `KEM_PQ`), and
+    seed-derived `KEM_PQ` binding (`g = 0` `MAL-BIND`, `g = 1` `MALSEED-SAMEKEY`,
+    `g = 2` `MALSEED-MIXED`). Note that `expanded.EncapsDerand` is syntactically
+    identical to `seedbased.EncapsDerand`, so `g = 0` carries over directly to
+    expanded keys.
+  - `Generic` (4 proofs): `ExplicitMAL_implies_{MALSEED_BIND_K_CT_SAMEKEY,MALSEED_BIND_K_CT_MIXED,LEAK_BIND_K_CT_DIFFKEY,LEAK_BIND_K_CT_SAMEKEY}.proof`.
